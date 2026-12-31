@@ -1,4 +1,4 @@
-﻿import AVFoundation
+import AVFoundation
 import XCTest
 @testable import Oceanir
 
@@ -241,7 +241,7 @@ final class AuroraTests: XCTestCase {
                                                     "playlistItemData": ["videoId": "khnokW3Mw24"],
                                                     "flexColumns": [
                                                         ["musicResponsiveListItemFlexColumnRenderer": ["text": ["runs": [["text": "Instant Crush"]]]]],
-                                                        ["musicResponsiveListItemFlexColumnRenderer": ["text": ["runs": [["text": "Daft Punk"], ["text": " â€¢ "], ["text": "5:37"]]]]]
+                                                        ["musicResponsiveListItemFlexColumnRenderer": ["text": ["runs": [["text": "Daft Punk"], ["text": " • "], ["text": "5:37"]]]]]
                                                     ]
                                                 ]
                                             ]]
@@ -275,7 +275,7 @@ final class AuroraTests: XCTestCase {
         XCTAssertEqual(InnerTubeParser.parsePlayCountEstimate("1,234,567 plays"), 1_234_567)
         // Must NEVER false-positive on artist names containing "play" or "view"
         XCTAssertNil(InnerTubeParser.parsePlayCountEstimate("Tulus"))
-        XCTAssertNil(InnerTubeParser.parsePlayCountEstimate("Coldplay â€¢ 2002"))
+        XCTAssertNil(InnerTubeParser.parsePlayCountEstimate("Coldplay • 2002"))
         XCTAssertNil(InnerTubeParser.parsePlayCountEstimate("Playboi Carti 2"))
         XCTAssertNil(InnerTubeParser.parsePlayCountEstimate("Overview 2024"))
     }
@@ -374,7 +374,7 @@ final class AuroraTests: XCTestCase {
                                                                             "videoId": "abc12345678",
                                                                             "title": ["runs": [["text": "Monokrom"]]],
                                                                             "shortBylineText": ["runs": [["text": "Tulus"]]],
-                                                                            "longBylineText": ["runs": [["text": "Tulus â€¢ 190 jt pemutaran"]]],
+                                                                            "longBylineText": ["runs": [["text": "Tulus • 190 jt pemutaran"]]],
                                                                             "lengthText": ["runs": [["text": "3:35"]]]
                                                                         ]
                                                                     ]
@@ -492,7 +492,7 @@ final class AuroraTests: XCTestCase {
                 customBG: nil,
                 subjectCutout: nil,
                 cards: defaultCards,
-                emojis: [PosterEmojiItem(id: "e1", emoji: "âœ¨", x: 0.72, y: 0.30, scale: 1.0, rotation: 8, inFrontOfSubject: true)],
+                emojis: [PosterEmojiItem(id: "e1", emoji: "✨", x: 0.72, y: 0.30, scale: 1.0, rotation: 8, inFrontOfSubject: true)],
                 artworks: [:],
                 cardTheme: .auto,
                 bgBlur: 0,
@@ -1097,7 +1097,7 @@ final class AuroraTests: XCTestCase {
         XCTAssertNil(ListenTogetherSyncEngine.parseIncomingInvite("https://evil.example.com/listen/AUR-9912"))
         XCTAssertNil(ListenTogetherSyncEngine.parseIncomingInvite("custom://invalid"))
         XCTAssertNil(ListenTogetherSyncEngine.sanitizeRoomCode("AUR-1234!"))
-        XCTAssertNil(ListenTogetherSyncEngine.sanitizeRoomCode("AUR-12ðŸ˜€3"))
+        XCTAssertNil(ListenTogetherSyncEngine.sanitizeRoomCode("AUR-12😀3"))
         XCTAssertEqual(ListenTogetherSyncEngine.sanitizeRoomCode("aur-ab12cd"), "AUR-AB12CD")
         XCTAssertEqual(
             ListenTogetherSyncEngine.normalizedLANWebSocketURL(from: "192.168.1.42")?.absoluteString,
@@ -1318,7 +1318,7 @@ final class AuroraTests: XCTestCase {
     }
 
     func testThemeProfileDoesNotFalsePositiveOnShortSubstrings() {
-        // "Bertaut Slowed Reverb" has "ed " inside "slowed " â€” must NOT be tagged jpopAnime / japanese!
+        // "Bertaut Slowed Reverb" has "ed " inside "slowed " — must NOT be tagged jpopAnime / japanese!
         let bertautSlowed = Track(
             id: "fp_1",
             title: "Bertaut Slowed Reverb",
@@ -1329,7 +1329,7 @@ final class AuroraTests: XCTestCase {
         XCTAssertFalse(bertautProfile.clusters.contains(.jpopAnime), "Substring 'ed ' inside 'slowed' must not trigger jpopAnime")
         XCTAssertNotEqual(bertautProfile.language, .japanese)
 
-        // "Hip Hop Pop Star" has "op " inside "hop "/"pop " â€” must NOT be tagged jpopAnime / japanese!
+        // "Hip Hop Pop Star" has "op " inside "hop "/"pop " — must NOT be tagged jpopAnime / japanese!
         let hipHopPop = Track(
             id: "fp_2",
             title: "Hip Hop Pop Star",
@@ -1403,10 +1403,10 @@ final class AuroraTests: XCTestCase {
         XCTAssertEqual(parsed[0].wordCues?[0].timeSeconds ?? -1, 5.0, accuracy: 0.01)
         XCTAssertEqual(parsed[0].wordCues?[1].timeSeconds ?? -1, 5.7, accuracy: 0.01)
         XCTAssertEqual(parsed[1].text, "Short blank before this must vanish")
-        XCTAssertEqual(parsed[2].text, "â€¢â€¢â€¢", "Gap >= 5.0s between lyrics should keep breather marker")
+        XCTAssertEqual(parsed[2].text, "•••", "Gap >= 5.0s between lyrics should keep breather marker")
         XCTAssertEqual(parsed[3].text, "Instrumental breather before this stays")
-        // Trailing blank at [00:24.00] must NOT produce a trailing "â€¢â€¢â€¢"
-        XCTAssertNotEqual(parsed.last?.text, "â€¢â€¢â€¢")
+        // Trailing blank at [00:24.00] must NOT produce a trailing "•••"
+        XCTAssertNotEqual(parsed.last?.text, "•••")
 
         // 2. Artist cleaning preserves `&` bands/duets & strips VEVO / Topic / Official / Records
         XCTAssertEqual(LRCParser.cleanArtist("Simon & Garfunkel - Topic"), "Simon & Garfunkel")
@@ -1470,10 +1470,10 @@ final class AuroraTests: XCTestCase {
 
     @MainActor
     func testLibraryTrackCountExtractionIgnoresAlbumYear() {
-        XCTAssertEqual(LibraryView.extractTrackCount(from: "Album â€¢ Tulus â€¢ 2024 â€¢ 11 lagu"), 11)
-        XCTAssertEqual(LibraryView.extractTrackCount(from: "Album â€¢ Tulus â€¢ 2024"), 0)
-        XCTAssertEqual(LibraryView.extractTrackCount(from: "Playlist â€¢ 48 tracks"), 48)
-        XCTAssertEqual(LibraryView.extractTrackCount(from: "Playlist â€¢ 12"), 12)
+        XCTAssertEqual(LibraryView.extractTrackCount(from: "Album • Tulus • 2024 • 11 lagu"), 11)
+        XCTAssertEqual(LibraryView.extractTrackCount(from: "Album • Tulus • 2024"), 0)
+        XCTAssertEqual(LibraryView.extractTrackCount(from: "Playlist • 48 tracks"), 48)
+        XCTAssertEqual(LibraryView.extractTrackCount(from: "Playlist • 12"), 12)
     }
 
     @MainActor
@@ -1544,4 +1544,3 @@ final class AuroraTests: XCTestCase {
         XCTAssertEqual(webHeaders["Referer"], "https://music.youtube.com/")
     }
 }
-
