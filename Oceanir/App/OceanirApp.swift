@@ -16,6 +16,8 @@ struct OceanirApp: App {
     @State private var smartLibrary = SmartLibraryStore()
     @State private var localAudioImporter = LocalAudioImporter()
     @State private var themeManager = OceanirThemeManager()
+    @State private var ambientMixer = AmbientSoundscapeMixer()
+    @State private var iconManager = AlternateIconManager()
 
     var body: some Scene {
         WindowGroup {
@@ -33,6 +35,8 @@ struct OceanirApp: App {
                 .environment(smartLibrary)
                 .environment(localAudioImporter)
                 .environment(themeManager)
+                .environment(ambientMixer)
+                .environment(iconManager)
                 .onOpenURL { url in
                     _ = listenTogether.joinFromSyncLink(
                         url.absoluteString,

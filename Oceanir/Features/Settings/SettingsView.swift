@@ -12,6 +12,7 @@ struct SettingsView: View {
     @Environment(AuroraUpdateChecker.self) private var updateChecker
     @Environment(OceanirThemeManager.self) private var themeManager
     @Environment(CrossfadeGaplessController.self) private var crossfade
+    @Environment(AlternateIconManager.self) private var iconManager
 
     @State private var filterText = ""
     @State private var showClearDownloadsConfirm = false
@@ -121,8 +122,20 @@ struct SettingsView: View {
                 }
 
                 // Tampilan & Tema OCEANIR
-                if matches("tema tampilan oceanir amoled midnight dynamic liquid glass reduced motion") {
+                if matches("tema tampilan oceanir amoled midnight dynamic liquid glass reduced motion ikon icon appicon") {
                     Section("Tampilan & Tema OCEANIR") {
+                        NavigationLink {
+                            AlternateIconPickerView()
+                        } label: {
+                            HStack {
+                                Label("Ikon Aplikasi Eksklusif", systemImage: "app.badge.checkmark.fill")
+                                Spacer()
+                                Text(iconManager.currentIcon.displayName)
+                                    .font(.caption)
+                                    .foregroundStyle(OceanirTheme.accentCyan)
+                            }
+                        }
+
                         Picker("Tema Aplikasi", selection: $bindableTheme.mode) {
                             ForEach(OceanirThemeMode.allCases) { mode in
                                 Text(mode.displayName).tag(mode)

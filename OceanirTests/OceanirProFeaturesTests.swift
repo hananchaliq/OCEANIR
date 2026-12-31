@@ -131,4 +131,35 @@ final class OceanirProFeaturesTests: XCTestCase {
         XCTAssertEqual(loaded.trackID, "test-widget-1")
         XCTAssertEqual(loaded.streakDays, 12)
     }
+
+    @MainActor
+    func testAmbientSoundscapeMixerSceneAndClamping() {
+        let mixer = AmbientSoundscapeMixer()
+        mixer.stopAll()
+        XCTAssertEqual(mixer.activeLayerCount, 0)
+
+        let preset = AmbientScenePreset.builtIn[0]
+        mixer.applyScene(preset)
+        XCTAssertTrue(mixer.isEnabled)
+        XCTAssertGreaterThanOrEqual(mixer.activeLayerCount, 2)
+
+        mixer.setVolume(1.8, for: .oceanWaves)
+        XCTAssertEqual(mixer.volume(for: .oceanWaves), 1.0, accuracy: 0.001)
+
+        mixer.setVolume(-0.4, for: .oceanWaves)
+        XCTAssertEqual(mixer.volume(for: .oceanWaves), 0.0, accuracy: 0.001)
+
+        mixer.stopAll()
+        XCTAssertFalse(mixer.isEnabled)
+        XCTAssertEqual(mixer.activeLayerCount, 0)
+    }
+
+    func testAlternateIconMetadataCompleteness() {
+        XCTAssertEqual(OceanirAppIcon.allCases.count, 5)
+        XCTAssertNil(OceanirAppIcon.deepOcean.alternateIconName)
+        XCTAssertEqual(OceanirAppIcon.obsidianGold.alternateIconName, "OceanirIconGold")
+        XCTAssertEqual(OceanirAppIcon.silverPearl.alternateIconName, "OceanirIconPearl")
+        XCTAssertEqual(OceanirAppIcon.emeraldAbyss.alternateIconName, "OceanirIconAbyss")
+        XCTAssertEqual(OceanirAppIcon.velvetCrimson.alternateIconName, "OceanirIconCrimson")
+    }
 }

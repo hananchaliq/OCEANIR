@@ -2,6 +2,7 @@ import SwiftUI
 
 private enum PlayerCenterMode: String, CaseIterable, Identifiable {
     case cover = "Cover"
+    case vinyl = "Vinyl"
     case lyrics = "Lirik"
     case chords = "Chord"
 
@@ -15,11 +16,13 @@ struct FullPlayerView: View {
     @Environment(ListenTogetherManager.self) private var listenTogether
     @Environment(ListeningStatsManager.self) private var statsManager
     @Environment(SleepTimerController.self) private var sleepTimer
+    @Environment(AmbientSoundscapeMixer.self) private var ambientMixer
     @Environment(\.dismiss) private var dismiss
 
     @State private var centerMode: PlayerCenterMode = ProcessInfo.processInfo.arguments.contains("--preview-lyrics") ? .lyrics : .cover
     @State private var showQueueSheet = false
     @State private var showAudioFXSheet = false
+    @State private var showAmbientMixerSheet = false
     @State private var showSleepTimerSheet = false
     @State private var showDrivingMode = false
     @State private var showStoryCardSheet = false
@@ -33,7 +36,7 @@ struct FullPlayerView: View {
     @Namespace private var centerModeNS
 
     private var hasActiveModalSheet: Bool {
-        showQueueSheet || showAudioFXSheet || showStoryCardSheet || showListenTogetherSheet || showAddToPlaylistSheet || showSleepTimerSheet || showDrivingMode
+        showQueueSheet || showAudioFXSheet || showAmbientMixerSheet || showStoryCardSheet || showListenTogetherSheet || showAddToPlaylistSheet || showSleepTimerSheet || showDrivingMode
     }
 
     private var displayedTime: Double {
@@ -103,6 +106,17 @@ struct FullPlayerView: View {
                     case .cover:
                         artworkHeroSection(track: track)
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                    case .vinyl:
+                        VinylTurntableView(
+                            artworkURL: track.highResArtworkURL,
+                            isPlaying: player.isPlaying && !hasActiveModalSheet,
+                            beatEnergy: player.audioEnergyLevel,
+                            bassEnergy: player.bassEnergyLevel,
+                            accentColor: OceanirTheme.accentCyan
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: 330)
+                        .padding(.horizontal, 16)
+                        .transition(.opacity.combined(with: .scale(scale: 0.95)))
                     case .lyrics:
                         SyncedLyricsView(onOpenStoryCard: {
                             showStoryCardSheet = true
@@ -115,7 +129,16 @@ struct FullPlayerView: View {
 
                     Spacer(minLength: 8)
 
-                    VStack(spacing: 16) {
+                    VStack(spacing: 14) {
+                        if centerMode == .cover || centerMode == .vinyl {
+                            OceanirSpectrumVisualizerView(
+                                isPlaying: player.isPlaying && !hasActiveModalSheet,
+                                audioEnergy: player.audioEnergyLevel,
+                                bassEnergy: player.bassEnergyLevel,
+                                streamBadge: player.activeStreamBadge,
+                                accentColor: OceanirTheme.accentCyan
+                            )
+                        }
                         trackMetaHeader(track: track)
                         liquidGlassScrubber
                         primaryTransportControls
@@ -179,6 +202,11 @@ struct FullPlayerView: View {
         .sheet(isPresented: $showSleepTimerSheet) {
             SleepTimerSheet()
                 .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showAmbientMixerSheet) {
+            AmbientMixerSheet()
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $showDrivingMode) {
@@ -261,6 +289,15 @@ struct FullPlayerView: View {
                     showAudioFXSheet = true
                 } label: {
                     Label("Audio FX Pro (10-Band EQ)", systemImage: "slider.vertical.3")
+                }
+
+                Button {
+                    showAmbientMixerSheet = true
+                } label: {
+                    Label(
+                        ambientMixer.activeLayerCount > 0 ? "Ambient Studio (\(ambientMixer.activeLayerCount) aktif)" : "Ambient Studio (WAV Mixer)",
+                        systemImage: "water.waves"
+                    )
                 }
 
                 Button {
@@ -702,6 +739,19 @@ struct FullPlayerView: View {
                 }
                 .buttonStyle(TactileBounceButtonStyle())
                 .accessibilityLabel("Efek Suara")
+
+                Button {
+                    Haptics.light()
+                    showAmbientMixerSheet = true
+                } label: {
+                    Image(systemName: "water.waves")
+                        .font(.system(size: 17.5, weight: .semibold))
+                        .foregroundStyle(ambientMixer.activeLayerCount > 0 ? OceanirTheme.accentCyan : .white.opacity(0.88))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                }
+                .buttonStyle(TactileBounceButtonStyle())
+                .accessibilityLabel("Ambient Studio")
 
                 Button {
                     Haptics.light()

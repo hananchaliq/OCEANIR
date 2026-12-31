@@ -14,6 +14,8 @@ struct RootTabContainerView: View {
     @Environment(SmartLibraryStore.self) private var smartLibrary
     @Environment(LocalAudioImporter.self) private var localAudioImporter
     @Environment(OceanirThemeManager.self) private var themeManager
+    @Environment(AmbientSoundscapeMixer.self) private var ambientMixer
+    @Environment(AlternateIconManager.self) private var iconManager
 
     @State private var selectedTab: AppTab
     @State private var navigationPath = NavigationPath()
@@ -94,6 +96,8 @@ struct RootTabContainerView: View {
                     .environment(smartLibrary)
                     .environment(localAudioImporter)
                     .environment(themeManager)
+                    .environment(ambientMixer)
+                    .environment(iconManager)
                     .preferredColorScheme(.dark)
                 }
                 .ignoresSafeArea()
@@ -195,6 +199,8 @@ struct RootTabContainerView: View {
                 .environment(smartLibrary)
                 .environment(localAudioImporter)
                 .environment(themeManager)
+                .environment(ambientMixer)
+                .environment(iconManager)
         }
         .sheet(isPresented: $bindableAuth.showLoginSheet) {
             GoogleLoginSheetView()
