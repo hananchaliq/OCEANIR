@@ -17,8 +17,8 @@ struct AuroraReleaseUpdate: Equatable, Sendable {
 @Observable
 @MainActor
 final class AuroraUpdateChecker {
-    static let currentVersion = "1.6.1"
-    static let releasesEndpoint = "https://aurora.naan.my.id/api/releases"
+    static let currentVersion = "2.0.0"
+    static let releasesEndpoint = "https://api.github.com/repos/hananchaliq/OCEANIR/releases/latest"
 
     private static let lastCheckDefaultsKey = "aurora_update_last_check_ts_v1"
     private static let dismissedVersionDefaultsKey = "aurora_update_dismissed_version_v1"
@@ -63,7 +63,7 @@ final class AuroraUpdateChecker {
         var req = URLRequest(url: url)
         req.timeoutInterval = 10
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        req.setValue("AuroraMusic/\(Self.resolvedCurrentVersion) (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("OceanirMusic/\(Self.resolvedCurrentVersion) (iOS)", forHTTPHeaderField: "User-Agent")
 
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               let http = resp as? HTTPURLResponse,
@@ -87,7 +87,7 @@ final class AuroraUpdateChecker {
             availableUpdate = nil
             isDismissed = false
             if force {
-                lastManualCheckNotice = "Aurora v\(Self.resolvedCurrentVersion) sudah versi terbaru."
+                lastManualCheckNotice = "Oceanir v\(Self.resolvedCurrentVersion) sudah versi terbaru."
             }
         }
     }

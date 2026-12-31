@@ -13,6 +13,7 @@ struct RootTabContainerView: View {
     @Environment(SleepTimerController.self) private var sleepTimer
     @Environment(SmartLibraryStore.self) private var smartLibrary
     @Environment(LocalAudioImporter.self) private var localAudioImporter
+    @Environment(OceanirThemeManager.self) private var themeManager
 
     @State private var selectedTab: AppTab
     @State private var navigationPath = NavigationPath()
@@ -48,7 +49,7 @@ struct RootTabContainerView: View {
                 // Layer 1 (Isolated Backdrop Source): Live scrollable NavigationStack & colorful album art
                 IsolatedCaptureHostView(bridge: captureBridge, role: .backdrop) {
                     ZStack {
-                        AuralysTheme.obsidianBase.ignoresSafeArea()
+                        themeManager.baseBackground.ignoresSafeArea()
 
                         NavigationStack(path: $navigationPath) {
                             tabContent
@@ -92,6 +93,7 @@ struct RootTabContainerView: View {
                     .environment(sleepTimer)
                     .environment(smartLibrary)
                     .environment(localAudioImporter)
+                    .environment(themeManager)
                     .preferredColorScheme(.dark)
                 }
                 .ignoresSafeArea()
@@ -187,6 +189,12 @@ struct RootTabContainerView: View {
         }
         .fullScreenCover(isPresented: $bindablePlayer.isPlayerExpanded) {
             FullPlayerView()
+                .environment(fxProEngine)
+                .environment(crossfadeController)
+                .environment(sleepTimer)
+                .environment(smartLibrary)
+                .environment(localAudioImporter)
+                .environment(themeManager)
         }
         .sheet(isPresented: $bindableAuth.showLoginSheet) {
             GoogleLoginSheetView()
@@ -210,6 +218,12 @@ struct RootTabContainerView: View {
                 },
                 onOpenStats: {
                     navigationPath.append(AppRoute.stats)
+                },
+                onOpenAudioFX: {
+                    navigationPath.append(AppRoute.audioFX)
+                },
+                onOpenDrivingMode: {
+                    navigationPath.append(AppRoute.drivingMode)
                 }
             )
         case .cari:

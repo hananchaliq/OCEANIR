@@ -15,6 +15,7 @@ struct OceanirApp: App {
     @State private var sleepTimer = SleepTimerController()
     @State private var smartLibrary = SmartLibraryStore()
     @State private var localAudioImporter = LocalAudioImporter()
+    @State private var themeManager = OceanirThemeManager()
 
     var body: some Scene {
         WindowGroup {
@@ -31,6 +32,7 @@ struct OceanirApp: App {
                 .environment(sleepTimer)
                 .environment(smartLibrary)
                 .environment(localAudioImporter)
+                .environment(themeManager)
                 .onOpenURL { url in
                     _ = listenTogether.joinFromSyncLink(
                         url.absoluteString,
@@ -48,7 +50,8 @@ struct OceanirApp: App {
                     playerEngine.loadDemoPreviewStateIfRequested()
 
                     Task {
-                        _ = await RemoteConfigService.shared.refreshIfNeeded()
+                        let remoteURL = URL(string: "https://raw.githubusercontent.com/hananchaliq/OCEANIR/main/remote-config.json")
+                        _ = await RemoteConfigService.shared.refreshIfNeeded(remoteURL: remoteURL)
                         _ = await VisitorDataStore.shared.ensureVisitorData()
                         _ = await ImageCacheStore.shared.pruneDiskCacheIfNeeded()
                         await updateChecker.checkForUpdatesIfNeeded()

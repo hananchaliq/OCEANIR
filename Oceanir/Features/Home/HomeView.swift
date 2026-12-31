@@ -4,11 +4,16 @@ struct HomeView: View {
     let onSelectCollection: (MusicCollectionItem) -> Void
     let onQuickSearchMood: (String) -> Void
     let onOpenStats: () -> Void
+    var onOpenAudioFX: () -> Void = {}
+    var onOpenDrivingMode: () -> Void = {}
 
     @Environment(AudioPlayerEngine.self) private var player
     @Environment(YTMusicAuthManager.self) private var authManager
     @Environment(ListeningStatsManager.self) private var statsManager
     @Environment(AuroraUpdateChecker.self) private var updateChecker
+    @Environment(OceanirThemeManager.self) private var themeManager
+    @Environment(SmartLibraryStore.self) private var smartLibrary
+    @Environment(OfflineDownloadManager.self) private var downloadManager
 
     @State private var shelves: [HomeShelf] = []
     @State private var isLoading = false
@@ -91,17 +96,45 @@ struct HomeView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(alignment: .leading, spacing: 18) {
-                // Clean Header: Greeting + Animated Greeting Emoji (no redundant "Beranda" eyebrow)
+                // OCEANIR Header: Greeting + Quick Action Badges (10-Band FX, Driving Mode, Theme)
                 HStack(alignment: .center, spacing: 8) {
                     Text(greetingText)
-                        .font(AuroraTypography.screenTitle)
-                        .tracking(AuroraTypography.screenTitleTracking)
+                        .font(OceanirTypography.screenTitle)
+                        .tracking(OceanirTypography.screenTitleTracking)
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.78)
 
                     TelegramGreetingEmojiView(dayPart: currentDayPart)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 30, height: 30)
+
+                    Spacer()
+
+                    Button {
+                        Haptics.light()
+                        onOpenAudioFX()
+                    } label: {
+                        Image(systemName: "slider.vertical.3")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(OceanirTheme.accentCyan)
+                            .frame(width: 36, height: 36)
+                            .background(themeManager.cardSurface, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Audio FX Pro")
+
+                    Button {
+                        Haptics.light()
+                        onOpenDrivingMode()
+                    } label: {
+                        Image(systemName: "car.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(themeManager.cardSurface, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Driving Mode")
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
@@ -157,6 +190,57 @@ struct HomeView: View {
                     continueSection(tracks: continueListeningTracks)
                 }
 
+                // OCEANIR Smart Playlists Carousel
+                if !smartLibrary.smartPlaylists.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Smart Mix OCEANIR")
+                            .font(OceanirTypography.sectionTitle)
+                            .tracking(OceanirTypography.sectionTitleTracking)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(smartLibrary.smartPlaylists) { sp in
+                                    let allTracks = player.recentlyPlayed + statsManager.topTracks.map(\.track) + player.syncedLikedSongs + downloadManager.downloadedRecords.map(\.track)
+                                    let playCounts = Dictionary(uniqueKeysWithValues: statsManager.trackStats.map { ($0.track.id, $0.playCount) })
+                                    let offlineIDs = Set(downloadManager.downloadedRecords.map(\.track.id))
+                                    let matched = sp.evaluate(allTracks: allTracks, likedIDs: player.likedTrackIDs, offlineIDs: offlineIDs, playCounts: playCounts)
+
+                                    Button {
+                                        Haptics.medium()
+                                        if let first = matched.first {
+                                            player.play(track: first, inQueue: matched, fromPlaylist: true, source: .playlist)
+                                        }
+                                    } label: {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            Image(systemName: sp.iconName)
+                                                .font(.system(size: 20, weight: .bold))
+                                                .foregroundStyle(OceanirTheme.accentCyan)
+                                            Text(sp.name)
+                                                .font(.system(size: 14, weight: .bold))
+                                                .foregroundStyle(.white)
+                                                .lineLimit(1)
+                                            Text("\(matched.count) lagu")
+                                                .font(.caption)
+                                                .foregroundStyle(OceanirTheme.textSecondary)
+                                        }
+                                        .frame(width: 146, alignment: .leading)
+                                        .padding(14)
+                                        .background(themeManager.cardSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                                .strokeBorder(OceanirTheme.hairlineBorder, lineWidth: 0.7)
+                                        )
+                                    }
+                                    .buttonStyle(TactileGlassPressStyle(pressedScale: 0.96, cornerRadius: 16))
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                    }
+                }
+
                 // Live YouTube Music Shelves
                 if isLoading && shelves.isEmpty {
                     VStack(spacing: 12) {
@@ -197,7 +281,7 @@ struct HomeView: View {
                     : AuralysTheme.bottomContentInsetWithMiniPlayer
             )
         }
-        .background(AuralysTheme.obsidianBase)
+        .background(themeManager.baseBackground)
         .refreshable {
             await loadHomeFeed(force: true)
         }

@@ -11,6 +11,7 @@ struct SyncedLyricsView: View {
     @Environment(AudioPlayerEngine.self) private var player
 
     @State private var translationLanguage: LyricsTranslationLanguage = .off
+    @State private var showRomanization = true
     @State private var translations: [Int: String] = [:]
     @State private var isTranslating = false
     @State private var userScrollPaused = false
@@ -137,6 +138,18 @@ struct SyncedLyricsView: View {
                                             )
                                     }
 
+                                    if showRomanization,
+                                       let romanized = LyricsRomanizer.romanize(line.text) {
+                                        Text(romanized)
+                                            .font(.system(size: 13.5, weight: .medium, design: .default))
+                                            .foregroundStyle(
+                                                isActive
+                                                    ? OceanirTheme.accentMint.opacity(0.95)
+                                                    : Color.white.opacity(0.35)
+                                            )
+                                            .transition(.opacity)
+                                    }
+
                                     if translationLanguage != .off,
                                        let translated = translations[line.id] {
                                         Text(translated)
@@ -242,6 +255,14 @@ struct SyncedLyricsView: View {
                             .font(.system(size: 20, weight: .semibold, design: .default))
                             .tracking(-0.25)
                             .foregroundStyle(.white.opacity(0.88))
+
+                        if showRomanization,
+                           let romanized = LyricsRomanizer.romanize(line.text) {
+                            Text(romanized)
+                                .font(.system(size: 13.5, weight: .medium, design: .default))
+                                .foregroundStyle(OceanirTheme.accentMint.opacity(0.90))
+                                .transition(.opacity)
+                        }
 
                         if translationLanguage != .off,
                            let translated = translations[line.id] {
@@ -443,6 +464,24 @@ struct SyncedLyricsView: View {
                     .padding(.vertical, 6)
                     .liquidGlass(.capsule)
                 }
+
+                Button {
+                    Haptics.selection()
+                    showRomanization.toggle()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "character.book.closed")
+                            .font(.caption2.weight(.semibold))
+                        Text(showRomanization ? "Romaji ON" : "Romaji")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .foregroundStyle(showRomanization ? OceanirTheme.accentMint : .white.opacity(0.82))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .liquidGlass(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Tampilkan romanisasi lirik")
 
                 Button {
                     Haptics.selection()

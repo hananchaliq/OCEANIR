@@ -10,6 +10,8 @@ struct SettingsView: View {
     @Environment(OfflineDownloadManager.self) private var downloadManager
     @Environment(ListeningStatsManager.self) private var statsManager
     @Environment(AuroraUpdateChecker.self) private var updateChecker
+    @Environment(OceanirThemeManager.self) private var themeManager
+    @Environment(CrossfadeGaplessController.self) private var crossfade
 
     @State private var filterText = ""
     @State private var showClearDownloadsConfirm = false
@@ -17,12 +19,16 @@ struct SettingsView: View {
     @State private var artworkCacheSize = "0 KB"
     @State private var selectedCacheLimit: CacheStorageLimit = .mb100
     @State private var backupCopied = false
+    @State private var remoteConfigVersion = OceanirRemoteConfig.fallback.innerTube.iosVersion
+    @State private var remoteConfigNotice: String?
 
     var body: some View {
         @Bindable var bindablePlayer = player
+        @Bindable var bindableTheme = themeManager
+        @Bindable var bindableCrossfade = crossfade
 
         ZStack {
-            AuralysTheme.obsidianBase.ignoresSafeArea()
+            themeManager.baseBackground.ignoresSafeArea()
 
             List {
                 // Search Bar inside Settings (Matches Frame 00:03!)
@@ -114,6 +120,34 @@ struct SettingsView: View {
                     .listRowBackground(AuralysTheme.cardSurface)
                 }
 
+                // Tampilan & Tema OCEANIR
+                if matches("tema tampilan oceanir amoled midnight dynamic liquid glass reduced motion") {
+                    Section("Tampilan & Tema OCEANIR") {
+                        Picker("Tema Aplikasi", selection: $bindableTheme.mode) {
+                            ForEach(OceanirThemeMode.allCases) { mode in
+                                Text(mode.displayName).tag(mode)
+                            }
+                        }
+
+                        Text(themeManager.mode.subtitle)
+                            .font(.caption)
+                            .foregroundStyle(OceanirTheme.textSecondary)
+
+                        Toggle(isOn: $bindableTheme.preferReducedMotion) {
+                            Label("Kurangi Animasi (Reduced Motion)", systemImage: "figure.walk.motion")
+                        }
+                        .tint(OceanirTheme.accentCyan)
+
+                        Button {
+                            Haptics.light()
+                            onOpenLiquidGlassSettings()
+                        } label: {
+                            Label("Liquid Glass Settings (iOS 26 / Metal)", systemImage: "square.2.layers.3d")
+                        }
+                    }
+                    .listRowBackground(themeManager.cardSurface)
+                }
+
                 // Suara dan Pemutaran
                 if matches("suara pemutaran audio kualitas autoplay sponsorblock tempo pitch crossfade eq latar belakang tiktok instagram game panggilan campur mix") {
                     Section("Suara dan pemutaran") {
@@ -147,8 +181,33 @@ struct SettingsView: View {
                             Label("Varispeed Pitch (Slowed / Sped Up)", systemImage: "waveform.path")
                         }
                         .tint(AuralysTheme.accentCyan)
+
+                        Toggle(isOn: $bindableCrossfade.isGaplessEnabled) {
+                            Label("True Gapless Playback", systemImage: "infinity.circle")
+                        }
+                        .tint(OceanirTheme.accentMint)
+
+                        Toggle(isOn: $bindableCrossfade.isCrossfadeEnabled) {
+                            Label("Smart Crossfade (\(String(format: "%.1f dtk", crossfade.crossfadeDuration)))", systemImage: "waveform.path.ecg")
+                        }
+                        .tint(OceanirTheme.accentCyan)
+
+                        if crossfade.isCrossfadeEnabled {
+                            Slider(value: $bindableCrossfade.crossfadeDuration, in: 0.5...12.0, step: 0.5)
+                                .tint(OceanirTheme.accentCyan)
+                        }
+
+                        Toggle(isOn: $bindableTheme.wifiOnlyAutoDownload) {
+                            Label("Smart Offline: Unduh Otomatis Khusus Wi-Fi", systemImage: "wifi")
+                        }
+                        .tint(OceanirTheme.accentCyan)
+
+                        Toggle(isOn: $bindableTheme.adaptiveCellularQuality) {
+                            Label("Data Saver: Kualitas Adaptif di Seluler", systemImage: "antenna.radiowaves.left.and.right")
+                        }
+                        .tint(OceanirTheme.accentCyan)
                     }
-                    .listRowBackground(AuralysTheme.cardSurface)
+                    .listRowBackground(themeManager.cardSurface)
                 }
 
                 // Penyimpanan & Cache
@@ -224,15 +283,35 @@ struct SettingsView: View {
                     .listRowBackground(AuralysTheme.cardSurface)
                 }
 
-                // Tentang Aurora
-                if matches("tentang aurora versi pembaruan update") {
-                    Section("Tentang Aurora") {
+                // Tentang OCEANIR & Remote Config
+                if matches("tentang oceanir aurora versi pembaruan update innertube remote config") {
+                    Section("Tentang OCEANIR") {
                         HStack {
                             Text("Versi")
                             Spacer()
-                            Text("Aurora v\(AuroraUpdateChecker.resolvedCurrentVersion)")
-                                .font(AuroraTypography.subhead.monospacedDigit())
-                                .foregroundStyle(AuralysTheme.textSecondary)
+                            Text("OCEANIR v\(AuroraUpdateChecker.resolvedCurrentVersion)")
+                                .font(OceanirTypography.subhead.monospacedDigit())
+                                .foregroundStyle(OceanirTheme.textSecondary)
+                        }
+
+                        HStack {
+                            Text("InnerTube Remote Config")
+                            Spacer()
+                            Text("iOS \(remoteConfigVersion)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(OceanirTheme.accentCyan)
+                        }
+
+                        Button {
+                            Haptics.light()
+                            Task {
+                                let url = URL(string: "https://raw.githubusercontent.com/hananchaliq/OCEANIR/main/remote-config.json")
+                                let cfg = await RemoteConfigService.shared.refreshIfNeeded(remoteURL: url, force: true)
+                                remoteConfigVersion = cfg.innerTube.iosVersion
+                                remoteConfigNotice = "Remote Config diperbarui (iOS \(cfg.innerTube.iosVersion))"
+                            }
+                        } label: {
+                            Label(remoteConfigNotice ?? "Segarkan InnerTube Remote Config", systemImage: "icloud.and.arrow.down")
                         }
 
                         Button {
@@ -245,20 +324,20 @@ struct SettingsView: View {
                                 Label(
                                     updateChecker.isChecking
                                         ? "Memeriksa pembaruan..."
-                                        : (updateChecker.lastManualCheckNotice ?? "Cek Pembaruan Aurora"),
+                                        : (updateChecker.lastManualCheckNotice ?? "Cek Pembaruan OCEANIR"),
                                     systemImage: "arrow.triangle.2.circlepath.circle"
                                 )
                                 Spacer()
                                 if updateChecker.isChecking {
                                     ProgressView()
-                                        .tint(AuralysTheme.accentCyan)
+                                        .tint(OceanirTheme.accentCyan)
                                         .scaleEffect(0.8)
                                 }
                             }
                         }
                         .disabled(updateChecker.isChecking)
                     }
-                    .listRowBackground(AuralysTheme.cardSurface)
+                    .listRowBackground(themeManager.cardSurface)
                 }
             }
             .scrollContentBackground(.hidden)

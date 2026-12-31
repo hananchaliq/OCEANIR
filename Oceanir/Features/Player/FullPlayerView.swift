@@ -14,11 +14,14 @@ struct FullPlayerView: View {
     @Environment(OfflineDownloadManager.self) private var downloadManager
     @Environment(ListenTogetherManager.self) private var listenTogether
     @Environment(ListeningStatsManager.self) private var statsManager
+    @Environment(SleepTimerController.self) private var sleepTimer
     @Environment(\.dismiss) private var dismiss
 
     @State private var centerMode: PlayerCenterMode = ProcessInfo.processInfo.arguments.contains("--preview-lyrics") ? .lyrics : .cover
     @State private var showQueueSheet = false
     @State private var showAudioFXSheet = false
+    @State private var showSleepTimerSheet = false
+    @State private var showDrivingMode = false
     @State private var showStoryCardSheet = false
     @State private var showListenTogetherSheet = false
     @State private var showAddToPlaylistSheet = false
@@ -30,7 +33,7 @@ struct FullPlayerView: View {
     @Namespace private var centerModeNS
 
     private var hasActiveModalSheet: Bool {
-        showQueueSheet || showAudioFXSheet || showStoryCardSheet || showListenTogetherSheet || showAddToPlaylistSheet
+        showQueueSheet || showAudioFXSheet || showStoryCardSheet || showListenTogetherSheet || showAddToPlaylistSheet || showSleepTimerSheet || showDrivingMode
     }
 
     private var displayedTime: Double {
@@ -162,7 +165,7 @@ struct FullPlayerView: View {
         }
         .sheet(isPresented: $showAudioFXSheet) {
             NavigationStack {
-                AudioFXControlView()
+                AudioFXProView()
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("Selesai") { showAudioFXSheet = false }
@@ -170,8 +173,16 @@ struct FullPlayerView: View {
                         }
                     }
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showSleepTimerSheet) {
+            SleepTimerSheet()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(isPresented: $showDrivingMode) {
+            DrivingModeView()
         }
         .preferredColorScheme(.dark)
     }
@@ -249,7 +260,19 @@ struct FullPlayerView: View {
                 Button {
                     showAudioFXSheet = true
                 } label: {
-                    Label("Efek Suara & Tempo", systemImage: "slider.vertical.3")
+                    Label("Audio FX Pro (10-Band EQ)", systemImage: "slider.vertical.3")
+                }
+
+                Button {
+                    showDrivingMode = true
+                } label: {
+                    Label("Driving / Focus Mode", systemImage: "car.fill")
+                }
+
+                Button {
+                    showSleepTimerSheet = true
+                } label: {
+                    Label("Sleep Timer Pro (\(sleepTimer.formattedRemaining))", systemImage: "moon.zzz.fill")
                 }
 
                 Menu("Timer Tidur") {

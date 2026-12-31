@@ -44,6 +44,9 @@ struct LibraryView: View {
     @Environment(YTMusicAuthManager.self) private var authManager
     @Environment(OfflineDownloadManager.self) private var downloadManager
     @Environment(ListeningStatsManager.self) private var statsManager
+    @Environment(SmartLibraryStore.self) private var smartLibrary
+    @Environment(LocalAudioImporter.self) private var localAudioImporter
+    @Environment(OceanirThemeManager.self) private var themeManager
 
     @State private var selectedSegment: LibrarySegment = .semua
     @State private var sortOrder: LibrarySortOrder = .newest
@@ -59,6 +62,8 @@ struct LibraryView: View {
     )
     @State private var showCreatePlaylistSheet = false
     @State private var showSpotifyImportSheet = false
+    @State private var showSmartPlaylistSheet = false
+    @State private var showLocalFileImporter = false
     @State private var newPlaylistName = ""
     @State private var syncNewPlaylistToYT = true
     @State private var isCreatingPlaylist = false
@@ -313,7 +318,7 @@ struct LibraryView: View {
             )
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(AuralysTheme.obsidianBase)
+        .background(themeManager.baseBackground)
         .refreshable {
             await syncLibraryFromYTMusic()
         }
@@ -338,6 +343,18 @@ struct LibraryView: View {
             SpotifyImportSheet()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showSmartPlaylistSheet) {
+            SmartPlaylistSheet()
+        }
+        .fileImporter(
+            isPresented: $showLocalFileImporter,
+            allowedContentTypes: [.audio],
+            allowsMultipleSelection: true
+        ) { result in
+            if case .success(let urls) = result {
+                Task { await localAudioImporter.importFiles(from: urls) }
+            }
         }
         .alert(
             "Ubah Nama Playlist",
@@ -372,9 +389,22 @@ struct LibraryView: View {
 
                 Spacer()
 
-                Button {
-                    Haptics.light()
-                    showSpotifyImportSheet = true
+                Menu {
+                    Button {
+                        showSpotifyImportSheet = true
+                    } label: {
+                        Label("Impor Playlist Spotify", systemImage: "square.and.arrow.down")
+                    }
+                    Button {
+                        showSmartPlaylistSheet = true
+                    } label: {
+                        Label("Buat Smart Playlist", systemImage: "sparkles")
+                    }
+                    Button {
+                        showLocalFileImporter = true
+                    } label: {
+                        Label("Impor Audio Lokal (FLAC/MP3)", systemImage: "folder.badge.plus")
+                    }
                 } label: {
                     Label("Impor", systemImage: "square.and.arrow.down")
                         .font(.caption.weight(.semibold))
@@ -383,8 +413,7 @@ struct LibraryView: View {
                         .padding(.vertical, 8)
                         .background(AuralysTheme.cardSurfaceElevated, in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Impor playlist dari Spotify")
+                .accessibilityLabel("Impor & Smart Playlist")
 
                 Button {
                     Haptics.medium()
