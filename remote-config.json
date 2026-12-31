@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-31T11:00:00+07:00",
+  "innerTube": {
+    "webRemixVersion": "1.20260401.01.00",
+    "androidVRVersion": "1.65.10",
+    "iosVersion": "20.11.6",
+    "androidMusicVersion": "8.05.51"
+  },
+  "features": {
+    "sponsorBlockEnabled": true,
+    "spotifyPublicCatalogEnabled": true,
+    "karaokeRomanizationEnabled": true,
+    "listenTogetherRelayBaseURL": "https://aurora.naan.my.id"
+  }
+}

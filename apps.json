@@ -1,0 +1,29 @@
+{
+  "name": "OCEANIR Official Source",
+  "identifier": "com.oceanir.music.source",
+  "subtitle": "Native iOS Liquid Glass Music Player — Ad-Free YT Music + Spotify Catalog",
+  "description": "Official AltStore & SideStore update feed for OCEANIR Music for iOS.",
+  "tintColor": "#38D9F5",
+  "apps": [
+    {
+      "name": "Oceanir",
+      "bundleIdentifier": "com.oceanir.music",
+      "developerName": "Oceanir Studio",
+      "subtitle": "Liquid Glass iOS Music Player (YT Music + Spotify)",
+      "localizedDescription": "100% Native SwiftUI + Metal iOS Music App with Ad-Free YT Music & Spotify catalog, True Gapless Crossfade, 10-Band Parametric EQ & FX, Karaoke Lyrics + Romanization, Dynamic Island Widgets, Driving Mode, Listen Together Zero-Gap, Depth Poster Studio, and Full Vault Backup.",
+      "tintColor": "#38D9F5",
+      "category": "music",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "100",
+          "date": "2026-12-31T11:00:00+07:00",
+          "localizedDescription": "Initial OCEANIR v1.0.0 release: Modular architecture, 10-Band EQ + FX, True Gapless Crossfade, Karaoke + Romanization, Dynamic Island Widgets, Driving Mode, Smart Playlists, Local Audio Importer, and Full Vault Backup.",
+          "downloadURL": "https://github.com/OWNER/OCEANIR/releases/download/v1.0.0/Oceanir-unsigned.ipa",
+          "size": 18000000,
+          "minOSVersion": "17.0"
+        }
+      ]
+    }
+  ]
+}
